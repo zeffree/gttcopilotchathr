@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Copilot Chat for HR · GTT Group Workshop</title>
+<style>
+  :root{
+    --bg:#0b1020; --panel:#121a33; --panel2:#172244; --ink:#e8ecf7;
+    --muted:#a4adcb; --accent:#7c5cff; --accent2:#22d3ee; --good:#22c55e;
+    --warn:#f59e0b; --danger:#ef4444; --border:#26315a; --code:#0a0f24;
+    --shadow: 0 8px 24px rgba(0,0,0,.35);
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Inter","Segoe UI",system-ui,sans-serif;}
+  a{color:var(--accent2);text-decoration:none}
+  a:hover{text-decoration:underline}
+  code,pre{font-family:"JetBrains Mono","Consolas",monospace;font-size:13px}
+  .layout{display:grid;grid-template-columns:280px 1fr;min-height:100vh}
+  /* Sidebar */
+  aside{background:linear-gradient(180deg,#0e1530,#0a0f24);border-right:1px solid var(--border);padding:24px 18px;position:sticky;top:0;height:100vh;overflow-y:auto}
+  .brand{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+  .brand .logo{width:34px;height:34px;border-radius:9px;background:conic-gradient(from 210deg,var(--accent),var(--accent2));display:grid;place-items:center;font-weight:800;color:#0a0f24}
+  .brand h1{font-size:16px;margin:0;letter-spacing:.2px}
+  .tag{font-size:11px;color:var(--muted);margin-bottom:18px}
+  nav h3{font-size:10px;letter-spacing:1.2px;color:var(--muted);text-transform:uppercase;margin:18px 0 8px}
+  nav a{display:block;color:var(--ink);padding:8px 10px;border-radius:9px;font-size:14px;margin-bottom:2px;border:1px solid transparent}
+  nav a:hover{background:#172244;text-decoration:none;border-color:var(--border)}
+  nav a.section{color:var(--accent2);font-weight:600}
+  /* Main */
+  main{padding:28px 40px 80px;max-width:1080px}
+  .hero{background:radial-gradient(800px 320px at 0% 0%,rgba(124,92,255,.25),transparent 60%),radial-gradient(700px 280px at 100% 0%,rgba(34,211,238,.18),transparent 60%),var(--panel);border:1px solid var(--border);border-radius:18px;padding:30px;margin-bottom:24px}
+  .hero .pill{display:inline-block;background:#0a0f24;border:1px solid var(--border);color:var(--accent2);font-size:11px;letter-spacing:1.2px;padding:4px 10px;border-radius:999px;margin-bottom:12px}
+  .hero h2{font-size:30px;margin:0 0 8px;line-height:1.2}
+  .hero p{color:var(--muted);margin:0;max-width:780px}
+  .meta-row{display:flex;flex-wrap:wrap;gap:18px;margin-top:18px;color:var(--muted);font-size:13px}
+  .meta-row span b{color:var(--ink)}
+  /* Cards */
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:22px;margin-bottom:18px;box-shadow:var(--shadow)}
+  .card h3{margin:0 0 6px;font-size:18px}
+  .card .lead{color:var(--muted);margin:0 0 14px}
+  .card h4{margin:18px 0 6px;font-size:15px;color:var(--accent2);text-transform:uppercase;letter-spacing:1px;font-weight:700}
+  ul{padding-left:20px;margin:8px 0}
+  li{margin:4px 0}
+  /* Module banner */
+  .modulehead{display:flex;align-items:center;gap:14px;margin:32px 0 12px}
+  .modulehead .num{width:46px;height:46px;border-radius:12px;background:linear-gradient(135deg,var(--accent),#5b8cff);display:grid;place-items:center;font-weight:800;font-size:20px;color:#0a0f24}
+  .modulehead h2{margin:0;font-size:22px}
+  .modulehead small{display:block;color:var(--muted);font-size:12px;letter-spacing:1px;text-transform:uppercase}
+  /* Activity */
+  .activity{border:1px solid var(--border);border-radius:12px;padding:16px;margin:14px 0;background:#0e1633}
+  .activity .head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:8px}
+  .activity .num{background:var(--accent);color:#0a0f24;font-weight:800;font-size:12px;padding:3px 8px;border-radius:6px}
+  .activity .time{color:var(--muted);font-size:12px}
+  .activity .file{font-size:12px;color:var(--accent2);background:#0a0f24;border:1px solid var(--border);padding:3px 8px;border-radius:6px}
+  .activity h4{margin:0;font-size:16px;color:var(--ink);text-transform:none;letter-spacing:0;font-weight:600}
+  .activity p{margin:6px 0;color:var(--muted);font-size:14px}
+  /* Prompt block */
+  .prompt{position:relative;background:var(--code);border:1px solid var(--border);border-left:4px solid var(--accent);border-radius:10px;padding:14px 14px 14px 16px;margin:10px 0;font-family:"JetBrains Mono","Consolas",monospace;font-size:13px;color:#dbe2ff;white-space:pre-wrap}
+  .prompt .copy{position:absolute;top:8px;right:8px;background:#1a2552;color:var(--ink);border:1px solid var(--border);border-radius:6px;padding:4px 10px;font-size:11px;cursor:pointer;font-family:inherit}
+  .prompt .copy:hover{background:var(--accent);color:#0a0f24}
+  .prompt .copy.copied{background:var(--good);color:#0a0f24}
+  /* Callouts */
+  .callout{border-left:4px solid var(--accent2);background:#0e1c2c;padding:12px 14px;margin:10px 0;border-radius:8px;color:var(--ink);font-size:14px}
+  .callout.warn{border-color:var(--warn);background:#2b220e}
+  .callout.danger{border-color:var(--danger);background:#2b1414}
+  .callout.good{border-color:var(--good);background:#0e2418}
+  .callout b{color:var(--ink)}
+  /* Sample table */
+  table{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:top}
+  th{color:var(--accent2);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.8px}
+  td a{color:var(--ink);font-weight:600}
+  /* Agenda */
+  .agenda{display:grid;grid-template-columns:90px 1fr 100px;gap:0;border:1px solid var(--border);border-radius:10px;overflow:hidden}
+  .agenda > div{padding:10px 14px;border-bottom:1px solid var(--border)}
+  .agenda > div:nth-child(3n+1){color:var(--accent2);font-weight:700;background:#0e1633}
+  .agenda > div:nth-child(3n+3){color:var(--muted);text-align:right}
+  .agenda > div:nth-last-child(-n+3){border-bottom:0}
+  /* Print */
+  @media print{
+    aside{display:none}
+    .layout{grid-template-columns:1fr}
+    main{padding:20px}
+    .prompt .copy{display:none}
+    .card,.activity{break-inside:avoid;page-break-inside:avoid}
+    body{background:#fff;color:#000}
+    .hero,.card,.activity,.prompt,.callout{background:#fff;border-color:#999;color:#000}
+    .prompt{color:#000}
+    nav,.copy{display:none}
+  }
+  /* Responsive */
+  @media (max-width:880px){
+    .layout{grid-template-columns:1fr}
+    aside{position:static;height:auto}
+    main{padding:20px}
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+<aside>
+  <div class="brand">
+    <div class="logo">G</div>
+    <h1>GTT · Copilot for HR</h1>
+  </div>
+  <div class="tag">Workshop site · facilitator + participant</div>
+  <nav>
+    <h3>Workshop</h3>
+    <a href="#about">About this workshop</a>
+    <a href="#agenda">Agenda</a>
+    <a href="#scope">Scope &amp; ground rules</a>
+    <a href="#privacy">Privacy &amp; PDPA</a>
+    <a href="#samples">Sample files</a>
+    <h3>Modules</h3>
+    <a href="#m1" class="section">1 · Prompting fundamentals</a>
+    <a href="#m2" class="section">2 · HR communications</a>
+    <a href="#m3" class="section">3 · Talent acquisition</a>
+    <a href="#m4" class="section">4 · ER &amp; policy</a>
+    <a href="#m5" class="section">5 · Data &amp; sense-making</a>
+    <h3>Wrap</h3>
+    <a href="#habits">5 Monday habits</a>
+    <a href="#reflect">Reflection</a>
+    <a href="#library">Prompt library</a>
+  </nav>
+</aside>
+
+<main>
+
+<section class="hero">
+  <span class="pill">GTT GROUP HR · 4-HOUR WORKSHOP</span>
+  <h2>Copilot Chat for HR Professionals</h2>
+  <p>A practical, hands-on session for HR teams across DRB-HICOM, Tradewinds and MMC Corporation. We focus on the basic, free Copilot Chat — the tool every employee can already access — and on how to use it well for the everyday HR scenarios you actually face: hiring, communications, ER, policy, and making sense of employee feedback.</p>
+  <div class="meta-row">
+    <span><b>Audience:</b> HR practitioners across the GTT Group</span>
+    <span><b>Duration:</b> 4 hours, one short break</span>
+    <span><b>Format:</b> Demo + paired practice</span>
+    <span><b>Tool:</b> copilot.microsoft.com (free / consumer)</span>
+  </div>
+</section>
+
+<section id="about" class="card">
+  <h3>About this workshop</h3>
+  <p class="lead">A workshop designed for HR practitioners across the GTT Group's operating companies — automotive and services (DRB-HICOM), plantations and hospitality (Tradewinds), ports and infrastructure (MMC). The HR challenges are different at the Pekan plant, at Pelabuhan Tanjung Pelepas, at a Hyatt restaurant in Kuantan, and at the Glenmarie HQ — but the prompting habits that make Copilot Chat genuinely useful are the same.</p>
+
+  <h4>What you will leave with</h4>
+  <ul>
+    <li>A simple, repeatable framework (G-C-S-E) for writing prompts that produce a usable first draft on the first try.</li>
+    <li>A worked-through prompt library across the HR lifecycle — from writing a JD to drafting an ER intervention plan.</li>
+    <li>Clear, internalised guardrails for privacy, PDPA and HR judgement — what Copilot is for, and what it is not for.</li>
+    <li>A personal "5 Monday habits" sheet you'll actually re-read.</li>
+  </ul>
+
+  <h4>What this workshop is not</h4>
+  <ul>
+    <li>It is <b>not</b> about Microsoft 365 Copilot premium (the Word/Excel/Outlook/Teams add-on). We're using the free chat that any GTT employee can open in a browser today.</li>
+    <li>It is <b>not</b> about Copilot reading your HRMS, SAP SuccessFactors, Workday, or any tenant data. The only inputs are what you type or paste in.</li>
+    <li>It is <b>not</b> a vendor pitch. It's a practical skills session.</li>
+  </ul>
+</section>
+
+<section id="agenda" class="card">
+  <h3>Agenda</h3>
+  <p class="lead">Four hours, one 15-minute break. Times are nominal — the facilitator may flex.</p>
+  <div class="agenda">
+    <div>0:00</div><div>Welcome, why we're here, warm-up</div><div>15 min</div>
+    <div>0:15</div><div>Module 1 · Prompting fundamentals</div><div>35 min</div>
+    <div>0:50</div><div>Module 2 · HR communications</div><div>45 min</div>
+    <div>1:35</div><div>Break ☕ (teh tarik strongly encouraged)</div><div>15 min</div>
+    <div>1:50</div><div>Module 3 · Talent acquisition</div><div>45 min</div>
+    <div>2:35</div><div>Module 4 · Employee relations &amp; policy</div><div>45 min</div>
+    <div>3:20</div><div>Module 5 · Data &amp; sense-making</div><div>30 min</div>
+    <div>3:50</div><div>Wrap, reflection, Q&amp;A</div><div>10 min</div>
+  </div>
+</section>
+
+<section id="scope" class="card">
+  <h3>Scope &amp; ground rules</h3>
+  <div class="callout good"><b>In scope:</b> the free Copilot Chat at <a href="https://copilot.microsoft.com">copilot.microsoft.com</a> (also available as the Edge sidebar). Manually pasted text. Files <i>you</i> upload to the chat. General drafting, brainstorming, structuring and summarising for HR work.</div>
+  <div class="callout danger"><b>Out of scope today:</b> Microsoft 365 Copilot premium · any integration with our HRMS, SAP, Workday, ATS, payroll · anything that would touch live employee data in our tenant. We will not log into anything corporate during this workshop.</div>
+  <div class="callout warn"><b>Spirit of the room:</b> we are practising a skill, not auditing each other. Bad first prompts are part of learning. Share what worked and what didn't.</div>
+</section>
+
+<section id="privacy" class="card">
+  <h3>Privacy, PDPA and the rule of the room</h3>
+  <p class="lead">This is the one rule we will not bend. Everything else in the workshop assumes this is observed.</p>
+  <div class="callout danger">
+    <b>Never paste any of the following into Copilot Chat:</b>
+    <ul>
+      <li>Real employee names, MyKad / IC numbers, staff IDs</li>
+      <li>Salaries, allowances or bonuses tied to identifiable individuals</li>
+      <li>Medical, accommodation or religious-observance details</li>
+      <li>Performance ratings, PIP details, ER case files</li>
+      <li>Anything that would be a problem if it appeared on a public WhatsApp group</li>
+    </ul>
+    Doing so may breach the Personal Data Protection Act 2010 (PDPA) and the Group's information security standards. <b>Anonymise <i>before</i> you paste.</b>
+  </div>
+  <div class="callout">
+    <b>The Monday rule:</b> if you wouldn't say it on a lift at Wisma DRB-HICOM with three strangers in it — don't paste it into Copilot. Replace names with [EMPLOYEE A], departments with [DEPT], dollars with [AMOUNT]. The sample files for today's workshop have already been anonymised. Use them as the model for your own.
+  </div>
+</section>
+
+<section id="samples" class="card">
+  <h3>Sample files for today</h3>
+  <p class="lead">Eight anonymised sample files mirror the kinds of inputs you actually get on the job — across plant, port, plantation, hotel, branch and HQ contexts. Open the one you need for each activity and copy the contents into Copilot Chat.</p>
+  <table>
+    <tr><th>#</th><th>File</th><th>What it is</th><th>Used in</th></tr>
+    <tr><td>01</td><td><a href="samples/01-job-description-draft.txt" download>JD rough notes</a></td><td>Hiring manager's dictated notes for a Senior HRBP role at Pekan</td><td>2.1</td></tr>
+    <tr><td>02</td><td><a href="samples/02-employee-survey-responses.txt" download>Survey responses</a></td><td>18 free-text responses to a GTT-wide pulse question</td><td>5.1, 5.2</td></tr>
+    <tr><td>03</td><td><a href="samples/03-resignation-email.txt" download>Resignation email</a></td><td>Senior Manager resigning from GTT Group HR</td><td>2.4</td></tr>
+    <tr><td>04</td><td><a href="samples/04-policy-excerpt-remote-work.txt" download>Hybrid work policy</a></td><td>Section 4 of GTT's flexible work policy — dense legalese</td><td>2.3</td></tr>
+    <tr><td>05</td><td><a href="samples/05-performance-notes.txt" download>Performance notes</a></td><td>Manager's raw review notes on an Ops Manager at PTP</td><td>4.1</td></tr>
+    <tr><td>06</td><td><a href="samples/06-conflict-scenario.txt" download>Conflict case</a></td><td>Two senior engineers at HICOM Defence, Pekan</td><td>4.2</td></tr>
+    <tr><td>07</td><td><a href="samples/07-biased-job-ad.txt" download>Biased job ad</a></td><td>An intentionally awful guest-relations ad for a Tradewinds hotel</td><td>2.2</td></tr>
+    <tr><td>08</td><td><a href="samples/08-onboarding-checklist-draft.txt" download>Onboarding list</a></td><td>Messy joiner checklist for a new procurement manager at Glenmarie</td><td>3.4</td></tr>
+  </table>
+</section>
+
+<!-- ============== MODULE 1 ============== -->
+<div class="modulehead"><div class="num">1</div><div><small>Module 1 · 35 minutes</small><h2 id="m1">Prompting fundamentals — the G-C-S-E framework</h2></div></div>
+
+<section class="card">
+  <h3>The point of this module</h3>
+  <p class="lead">If your prompt is one sentence and the answer is generic — the answer isn't the problem. We'll teach a four-part frame you can use for every prompt for the rest of the day, and the rest of your career.</p>
+
+  <h4>The G-C-S-E framework</h4>
+  <ul>
+    <li><b>G — Goal.</b> What do I want at the end? A draft email. A list of 10 questions. A one-page summary.</li>
+    <li><b>C — Context.</b> Who is it for, what is the situation, what's the tone, what's the constraint? "Operations manager at PTP, 20 minutes before a tough conversation, BM-English mixed audience."</li>
+    <li><b>S — Source.</b> What raw material am I giving Copilot? Notes, a policy excerpt, a JD draft. Paste it in.</li>
+    <li><b>E — Expectations.</b> Format, length, what to include, what to avoid. "Bilingual headers. Maximum 350 words. End with assumptions and open questions."</li>
+  </ul>
+
+  <div class="callout"><b>Two habits to drill all day:</b> (1) <i>"Do not invent facts. Use [PLACEHOLDER] for anything missing."</i> (2) <i>"List your assumptions and open questions at the end."</i> These two lines are the difference between a draft you can use and a draft that will embarrass you.</div>
+</section>
+
+<div class="activity">
+  <div class="head"><span class="num">ACTIVITY 1.1</span><span class="time">10 min · pairs</span></div>
+  <h4>Bad prompt → G-C-S-E version</h4>
+  <p>Open <a href="https://copilot.microsoft.com">copilot.microsoft.com</a>. Run both prompts. Compare the outputs. Note in your workbook: length, structure, specificity, and how much you'd still have to fix.</p>
+
+  <div class="prompt"><button class="copy">Copy</button>Write a job description for a recruiter.</div>
+
+  <div class="prompt"><button class="copy">Copy</button>You are an experienced HR Business Partner at a large Malaysian conglomerate. Help me draft a job description for an in-house Talent Acquisition Specialist role.
+
+CONTEXT
+- Operating company: a 400-person SaaS subsidiary, Cyberjaya
+- Reports to Head of Talent. 3rd recruiter on the team.
+- Hires ~30 tech roles per year (engineering and product).
+- Must be comfortable with both campus hiring (UTM, USM, MMU) and senior lateral hires.
+
+EXPECTATIONS
+- Sections: About the role · What you'll do · What you'll bring · How we hire · What we offer
+- Tone: warm, direct, professional. No "rockstar / ninja / guru".
+- Inclusive language. 350-450 words.
+- Close with an explicit invitation to non-traditional applicants (career switchers, returners after a career break).
+- Use Malaysian English. Do not invent specific benefits or salary — use [PLACEHOLDER].</div>
+</div>
+
+<div class="activity">
+  <div class="head"><span class="num">ACTIVITY 1.2</span><span class="time">10 min</span></div>
+  <h4>Iterate, don't restart</h4>
+  <p>Stay in the same chat. Run these follow-ups in sequence. Notice that Copilot keeps the context.</p>
+  <div class="prompt"><button class="copy">Copy</button>1. Make the "What you'll bring" section shorter. Move anything that isn't essential to "Nice to have".
+
+2. The tone is too corporate. Rewrite so it reads like a real Malaysian HR person wrote it — warm, plain, a bit of personality. No jargon.
+
+3. Now give me a 90-character LinkedIn headline and a 2-sentence preview for JobStreet.
+
+4. Suggest 5 alternative role titles that might attract a wider pool of candidates, with a one-line reason for each.</div>
+</div>
+
+<section class="card">
+  <h3>Module 1 takeaways</h3>
+  <ul>
+    <li>Every prompt today: <b>Goal · Context · Source · Expectations.</b></li>
+    <li>The first answer is the starting point, not the deliverable.</li>
+    <li>Refine in the same chat. Don't open a new chat for every tweak.</li>
+    <li>Generic in → generic out. Specific in → specific out.</li>
+  </ul>
+</section>
+
+<!-- ============== MODULE 2 ============== -->
+<div class="modulehead"><div class="num">2</div><div><small>Module 2 · 45 minutes</small><h2 id="m2">HR communications</h2></div></div>
+
+<section class="card">
+  <p class="lead">Most of HR's day is writing — JDs, FAQs, replies to sensitive emails, and explaining policy to people who don't have time to read it. This is where Copilot Chat earns its keep fastest.</p>
+</section>
+
+<div class="activity">
+  <div class="head"><span class="num">ACTIVITY 2.1</span><span class="time">15 min</span><span class="file">file: 01-job-description-draft.txt</span></div>
+  <h4>Rewrite a JD from a hiring manager's notes</h4>
+  <p>The hiring manager dictated this. He wants something polished, inclusive, and Pekan-context-aware. Use Copilot to do the heavy lifting; use your judgement to land it.</p>
+  <div class="prompt"><button class="copy">Copy</button>You are a Senior HRBP for a large Malaysian automotive group. Below are a hiring manager's rough notes for a Senior HRBP - Plant Operations role at our Pekan facility. Turn them into a polished job description.
+
+REQUIREMENTS
+- Sections: About the role · What you'll do · What you'll bring (Must / Nice to have) · About the location and our culture · How we hire · What we offer [PLACEHOLDER]
+- Inclusive, warm, plain English. Do not use "rockstar / ninja / guru".
+- Acknowledge that this is a plant-based role at Pekan, including realistic working pattern, on-site expectations and the value of language ability (BM, English, ideally Mandarin or Tamil).
+- Do not invent benefits, salary, or facts not in the notes — use [PLACEHOLDER] where information is missing.
+- 400-500 words.
+- After the JD, list (a) the assumptions you made, and (b) 6-8 questions I should ask the hiring manager before posting.
+
+NOTES:
+[paste contents of 01-job-description-draft.txt]</div>
+  <div class="callout"><b>Coaching point.</b> Notice how "do not invent" + "list assumptions and open questions" turns a draft into a productive conversation with the hiring manager. Drill these two lines.</div>
+</div>
+
+<div class="activity">
+  <div class="head"><span class="num">ACTIVITY 2.2</span><span class="time">10 min</span><span class="file">file: 07-biased-job-ad.txt</span></div>
+  <h4>Inclusive language audit — Tradewinds hospitality job ad</h4>
+  <p>This is an intentionally bad ad. Some of the bias is universal (age, gender, marital status); some is very Malaysian (language requirements without justification, "Mat Salleh" preferred, photo requirements). Have Copilot help you fix it — and tell you <i>why</i> each fix matters.</p>
+  <div class="prompt"><button class="copy">Copy</button>You are an HR practitioner advising a Malaysian hospitality group. Below is a draft job ad. It contains numerous problems.
+
+PART 1 — AUDIT.
+List every phrase, requirement, or instruction that is potentially discriminatory, exclusionary, biased, or non-compliant in the Malaysian context. For each:
+- Quote the phrase.
+- Name the issue (age bias, gender-coded, marital-status discrimination, ableist, language requirement without justification, ethnic/race preference, photo requirement, non-compliant bond clause, etc.).
+- Add a one-line reference to the relevant principle (Employment Act 1955 obligations, equal opportunity, MEF guidance, Anti-Sexual Harassment Act 2022, common-sense fairness).
+
+PART 2 — REWRITE.
+Produce a new version of the ad that:
+- Keeps the legitimate business requirements (genuine language needs, shift work, customer-facing presentation standards) but justifies them.
+- Removes all the issues you flagged.
+- Uses inclusive, professional, modern Malaysian English.
+- Replaces the photo and 60-second video requirement unless there's a clear, defensible job-related reason.
+- Includes an honest, non-onerous compensation and leave statement.
+
+JOB AD:
+[paste contents of 07-biased-job-ad.txt]</div>
+</div>
+
+<div class="activity">
+  <div class="head"><span class="num">ACTIVITY 2.3</span><span class="time">10 min</span><span class="file">file: 04-policy-excerpt-remote-work.txt</span></div>
+  <h4>Policy → plain-English FAQ</h4>
+  <p>The flexible work policy is dense and, frankly, hard to read. Our employees won't read it. Convert it to an FAQ they actually will.</p>
+  <div class="prompt"><button class="copy">Copy</button>You are an HR communications specialist. Convert section 4 of our Hybrid &amp; Flexible Work Arrangement Policy into an employee-friendly FAQ.
+
+REQUIREMENTS
+- 8-12 questions in the genuine voice of a GTT employee
+  ("Can I work from my kampung in Kelantan during Hari Raya week?",
+   "What if my home internet is rubbish?",
+   "Do I get an allowance for working from home?",
+   "Can I work from Bali for two weeks?")
+- Plain Malaysian English. One sentence per answer, two at most.
+- Where the policy is genuinely ambiguous or silent, write "Check with your manager and your Operating Company HR Head" rather than guessing.
+- Where the policy is clear, give the actual answer.
+- After the FAQ, list 3 questions employees are likely to ask that the policy does NOT clearly answer — these go to Group HR for a follow-up note.
+
+POLICY TEXT:
+[paste contents of 04-policy-excerpt-remote-work.txt]</div>
+</div>
+
+<div class="activity">
+  <div class="head"><span class="num">ACTIVITY 2.4</span><span class="time">10 min</span><span class="file">file: 03-resignation-email.txt</span></div>
+  <h4>Sensitive response — replying to a thoughtful resignation</h4>
+  <p>This is the kind of email that, if you reply badly, lives forever in someone's memory. Use Copilot to find the right structure and tone, then make it your own.</p>
+  <div class="prompt"><button class="copy">Copy</button>Help me draft a reply from the manager to this resignation email.
+
+WHAT I WANT THE EMAIL TO DO
+- Acknowledge the decision warmly. No defensiveness.
+- Take honest responsibility for the things she raised — the reporting line changes, the slow promotion process, the unbacked workload. No excuses, no over-promising.
+- Confirm a clean, professional handover. Accept her offer to be on the panel for her replacement.
+- Keep the door open for a return one day. Sincere, not corporate.
+- Maximum 200 words.
+
+AVOID
+- A counter-offer (we have a Group no-counter-offer policy).
+- Phrases that read as guilt-tripping ("we'll miss you so much", "we're devastated").
+- Generic corporate language ("sad to see you go", "your contributions are valued").
+- Promises about things outside this manager's authority.
+
+After the draft, give me 3 talking points the manager should cover in the in-person conversation that the email cannot do justice to.
+
+EMAIL:
+[paste contents of 03-resignation-email.txt]</div>
+</div>
+
+<!-- ============== MODULE 3 ============== -->
+<div class="modulehead"><div class="num">3</div><div><small>Module 3 · 45 minutes</small><h2 id="m3">Talent acquisition</h2></div></div>
+
+<section class="card">
+  <p class="lead">Hiring is where Copilot pays for itself fastest, because so much of it is structured artefacts (JDs, interview kits, candidate emails, onboarding plans) that follow patterns. Use Copilot to draft the structure, use your judgement on the substance.</p>
+</section>
+
+<div class="activity">
+  <div class="head"><span class="num">ACTIVITY 3.1</span><span class="time">15 min</span></div>
+  <h4>Build a structured interview kit from a JD</h4>
+  <p>Use the JD you produced in Activity 2.1 (or a JD of your own).</p>
+  <div class="prompt"><button class="copy">Copy</button>Using the job description below, design a structured interview kit suitable for a Malaysian hiring panel.
+
+DELIVERABLES
+1. 6 core competencies derived directly from the JD.
+2. For each competency: 2 STAR-format questions and 1 follow-up probe.
+3. A 4-point scoring rubric per competency, with concrete behavioural anchors at each level — not just "good / great".
+4. A 60-minute interview agenda for a 1:1 panel (introductions · candidate-led intro · competency questions · candidate Q&amp;A · close).
+5. A list of questions we should NOT ask in the Malaysian context (potentially discriminatory or legally risky), with a one-line reason for each. Include the obvious ones (age, marital status, religion, intent to have children) and some subtler ones ("which school did you go to?", "where is your kampung?").
+
+JOB DESCRIPTION:
+[paste your JD here]</div>
+</div>
+
+<div class="activity">
+  <div class="head"><span class="num">ACTIVITY 3.2</span><span class="time">10 min</span></div>
+  <h4>Candidate communication pack</h4>
+  <p>Five short, warm, professional emails. The kind your recruiters can copy, tweak, and send without rewriting from scratch every time.</p>
+  <div class="prompt"><button class="copy">Copy</button>Draft 5 short candidate emails for a Malaysian recruitment context. Each under 120 words, signable by the recruiter, professional but warm.
+
+1. INVITATION TO FIRST INTERVIEW (phone or 30-min Teams screen)
+2. INVITATION TO SECOND INTERVIEW (in-person panel at our office)
+3. POSITIVE UPDATE BETWEEN STAGES (we're still considering you, expect to hear back by [DATE])
+4. REJECTION AFTER FIRST INTERVIEW — kind, specific where possible, no false hope
+5. REJECTION AFTER FINAL ROUND — for a strong candidate; encourage future application; offer to keep in touch
+
+REQUIREMENTS
+- Use clearly-marked [PLACEHOLDERS] for names, dates, panel members, role title.
+- Do not invent specific feedback. Where personalised feedback would be needed, write "[recruiter to add 1-2 sentences of specific feedback]".
+- Tone: respectful Malaysian English. No "Dear Sir/Madam" — use first names.
+- For rejections: thank them, be honest without being harsh, leave dignity intact.</div>
+</div>
+
+<div class="activity">
+  <div class="head"><span class="num">ACTIVITY 3.3</span><span class="time">10 min</span></div>
+  <h4>Sourcing &amp; passive-candidate brainstorm</h4>
+  <p>Most sourcing is too narrow. Use Copilot to widen the field before narrowing it.</p>
+  <div class="prompt"><button class="copy">Copy</button>I'm hiring a Senior HRBP for a 1,800-headcount automotive plant in Pekan, Pahang. Help me think wider about sourcing in the Malaysian market.
+
+GIVE ME
+1. 8 Boolean search strings for LinkedIn — varied angles, not just keyword stuffing. For each, explain what kind of candidate it's targeting.
+2. 5 less-obvious places this candidate might be active: communities, professional bodies (e.g. MIHRM), conferences (e.g. MEF, Malaysian HR Awards), industry-specific groups, alumni networks, podcasts.
+3. 3 referral campaign messages aimed at our existing plant-based managers in DRB-HICOM operating companies — short, specific, not spammy.
+4. 5 thoughtful first-message reach-outs that go beyond "are you open to a chat?" — referencing what's interesting about the role.
+5. The most common reasons a strong HRBP would NOT be open to a Pekan-based role right now (location, family, seniority of current role, perception of automotive, etc.) — and a respectful response to each.</div>
+</div>
+
+<div class="activity">
+  <div class="head"><span class="num">ACTIVITY 3.4</span><span class="time">10 min</span><span class="file">file: 08-onboarding-checklist-draft.txt</span></div>
+  <h4>Messy checklist → structured 30/60/90 plan</h4>
+  <p>The list has everything jumbled together — KWSP, surau locations, anti-bribery e-learning, group induction. Help Copilot help you sort it.</p>
+  <div class="prompt"><button class="copy">Copy</button>Below is a messy onboarding list compiled from WhatsApp and email for a Senior Manager, Procurement joining at GTT Group HQ, Glenmarie. Turn it into a structured 30/60/90 plan.
+
+REQUIREMENTS
+- Group items by phase: Pre-boarding (before day 1) · Week 1 · Days 8-30 · Days 31-60 · Days 61-90.
+- Within each phase, group by owner: New hire · Manager · HR / People Ops · IT · Group Talent.
+- Add a one-line "why this matters" for each item.
+- Flag compliance-critical items with [COMPLIANCE] (e.g. EPF/SOCSO/EIS registration, PCB tax setup, anti-bribery e-learning, PDPA briefing, Code of Conduct sign-off, Conflict of Interest declaration).
+- At the end, suggest 3 items missing from the list that typically belong in a great senior-manager onboarding for a large Malaysian group (e.g. cross-OpCo exposure, mentor outside function, a "30-day listening tour").
+
+ITEMS:
+[paste contents of 08-onboarding-checklist-draft.txt]</div>
+</div>
+
+<!-- ============== MODULE 4 ============== -->
+<div class="modulehead"><div class="num">4</div><div><small>Module 4 · 45 minutes</small><h2 id="m4">Employee relations &amp; policy</h2></div></div>
+
+<section class="card">
+  <div class="callout warn">
+    <b>Before we start.</b> ER content needs extra care. We use anonymised case studies. Never paste real ER details into Copilot Chat — use [EMPLOYEE A], [DEPT], etc. Use Copilot to draft <i>frameworks, talking points, and structure</i>. Do not use Copilot to make decisions about real people. Where Copilot's output diverges from your professional judgement and what the Industrial Relations Act 1967 / Employment Act 1955 require — trust your judgement and the law.
+  </div>
+</section>
+
+<div class="activity">
+  <div class="head"><span class="num">ACTIVITY 4.1</span><span class="time">15 min</span><span class="file">file: 05-performance-notes.txt</span></div>
+  <h4>Manager's notes → balanced written review</h4>
+  <p>The manager has done the hard part — observed, taken notes, formed a view. Use Copilot to turn it into a fair, evidence-based written review.</p>
+  <div class="prompt"><button class="copy">Copy</button>You are an HRBP coaching an experienced operations manager. Turn his raw performance notes (below) into a balanced, written year-end review for the employee.
+
+STRUCTURE
+- Opening summary paragraph (3-4 sentences, balanced, evidence-based).
+- Strengths — each tied to a specific example from the notes.
+- Areas for development — constructive, behavioural, not personal. Frame as "operating one level up", not "you are bad at this".
+- Goals for the next 12 months in SMART format.
+- Final manager comment, including an honest, transparent statement on promotion readiness this cycle.
+
+PRINCIPLES
+- Do not invent facts, examples, projects or people not in the notes.
+- No vague language ("great team player", "rockstar"). Be specific.
+- Respectful, direct, professional Malaysian English. 400-500 words.
+
+After the review, give me:
+- 3 questions the manager should ask the employee in the conversation (to make it a dialogue, not a delivery).
+- A short paragraph for the manager on how to break the "not this cycle" promotion news without losing him.
+
+NOTES:
+[paste contents of 05-performance-notes.txt]</div>
+</div>
+
+<div class="activity">
+  <div class="head"><span class="num">ACTIVITY 4.2</span><span class="time">15 min</span><span class="file">file: 06-conflict-scenario.txt</span></div>
+  <h4>Two-engineer conflict — structured intervention plan</h4>
+  <p>This is an HRBP's "what do I actually do on Monday morning" moment. Use Copilot to lay out the structure of an intervention; use your experience to land it.</p>
+  <div class="prompt"><button class="copy">Copy</button>You are an experienced HRBP supporting a Malaysian manufacturing site. Below is an anonymised case. Plan a structured intervention.
+
+GIVE ME
+1. Recommendation: do I meet the two engineers separately first, or together first? Justify in 3-4 sentences with reference to ER best practice and the specifics of the case.
+2. A 30-minute agenda for the first 1:1 conversation with each engineer (separately). Include the literal opening sentence I should say. Be sensitive to the fact that one of them has filed a written complaint.
+3. 6 open questions per conversation that surface underlying interests, not just stated positions.
+4. Phrases I should NOT use, with a one-line reason for each (e.g. "you two need to get along", "let's just move on", "she's just being too formal about it").
+5. Decision criteria for when this stops being a coaching conversation and becomes a formal grievance / disciplinary matter under our internal policy and the Industrial Relations Act framework.
+6. A short brief (under 150 words) for the first-time Engineering Manager on how to handle the rest of this — what he must do, what he must stop doing, and what HR will hold the pen on.
+7. 3 risks I should be alert to over the next 60 days, and an early-warning sign for each.
+
+CASE:
+[paste contents of 06-conflict-scenario.txt]</div>
+</div>
+
+<div class="activity">
+  <div class="head"><span class="num">ACTIVITY 4.3</span><span class="time">10 min</span></div>
+  <h4>Coach a first-time manager through a wake-up call conversation</h4>
+  <p>No file needed. Many first-time managers in our operating companies have never had this conversation before. Help them prepare.</p>
+  <div class="prompt"><button class="copy">Copy</button>I am coaching a first-time Malaysian manager through a difficult performance conversation. Context:
+- Long-tenured employee (12 years), well-liked, previously a strong performer.
+- Performance has dropped meaningfully over two consecutive quarters.
+- No formal PIP yet; this is the "wake-up call" conversation.
+- Manager is technically excellent but has never had a conversation like this before. He is anxious about it.
+
+Help me prepare him. Give me:
+1. A simple 5-step structure for the conversation, with one sentence on each step.
+2. A worked-example opening line — warm but unambiguous, no padding.
+3. The 3 most common ways this conversation goes wrong in a Malaysian workplace context (over-softening, mixed signals, racial/cultural awkwardness about being direct), and how to avoid each.
+4. How to handle 4 specific reactions if they happen: tears · anger · long silence · deflection ("but Encik X was much worse last year").
+5. What the manager should commit to in the close, and what he should NOT commit to (no surprise promises about pay, bonus, role changes).
+6. A 3-bullet email the manager should send to the employee within 24 hours afterwards — clear and respectful, without sounding like a written warning under our disciplinary policy.</div>
+</div>
+
+<!-- ============== MODULE 5 ============== -->
+<div class="modulehead"><div class="num">5</div><div><small>Module 5 · 30 minutes</small><h2 id="m5">Data &amp; sense-making</h2></div></div>
+
+<section class="card">
+  <p class="lead">HR generates a lot of free text — survey responses, exit interview notes, town-hall Q&amp;A. Reading 200 of them is exhausting; ignoring them is worse. Copilot is unusually good at this kind of work, provided you tell it to be honest about what it can't tell.</p>
+</section>
+
+<div class="activity">
+  <div class="head"><span class="num">ACTIVITY 5.1</span><span class="time">15 min</span><span class="file">file: 02-employee-survey-responses.txt</span></div>
+  <h4>Survey theme analysis</h4>
+  <p>18 free-text responses from across DRB-HICOM, Tradewinds and MMC operating companies. Treat this as a real piece of analysis — not just "summarise these".</p>
+  <div class="prompt"><button class="copy">Copy</button>Below are 18 anonymised free-text responses from a GTT Group pulse survey. The question was: "What is the ONE thing that would most improve your experience working at our company?" Responses come from across our operating companies (port, plantation, hospitality, banking, automotive, corporate HQ).
+
+PRODUCE
+1. THEMES — group the responses into 5-7 themes. For each theme: name, count of responses, one-sentence description, and 2 verbatim representative quotes (with the response code, e.g. R04).
+2. SENTIMENT — overall tone (positive / mixed / negative), with one-sentence justification.
+3. CROSS-OPCO PATTERN — note any themes that look concentrated in one part of the group (frontline vs HQ; ports vs hotels vs plantations) and any that cut across.
+4. QUICK WINS vs SYSTEMIC — split the themes by what could realistically be addressed within 90 days vs what needs structural change.
+5. WHAT'S MISSING — topics you would expect in a Malaysian conglomerate engagement survey that are NOT in this dataset (and why their absence might be meaningful).
+6. RECOMMENDED ACTIONS — 5 concrete actions, prioritised by impact and effort, suitable for a Group HR steering committee.
+
+LIMITATIONS — be explicit about what you cannot tell from this small dataset (n=18, single open-ended question). Do not over-interpret a single response as a trend.
+
+RESPONSES:
+[paste contents of 02-employee-survey-responses.txt]</div>
+</div>
+
+<div class="activity">
+  <div class="head"><span class="num">ACTIVITY 5.2</span><span class="time">10 min</span></div>
+  <h4>Same data, different audience</h4>
+  <p>Stay in the same chat. Same data — but now it's for the Group CEO, not the steering committee.</p>
+  <div class="prompt"><button class="copy">Copy</button>Now reformat the analysis above as a 1-page executive summary for the GTT Group CEO. He has 60 seconds.
+
+REQUIREMENTS
+- Lead with a 2-sentence "what you need to know".
+- One-line headline finding.
+- Top 3 themes only — count + one verbatim quote each.
+- Top 3 recommended actions, each with: action · suggested owner (DRB-HICOM HR, Tradewinds HR, MMC HR, or Group HR) · effort (S/M/L) · impact (S/M/L).
+- One short paragraph on what we cannot conclude from this data and what we would need to confirm in the next full engagement survey.
+- Plain text, no markdown, suitable for pasting into an email.</div>
+</div>
+
+<!-- ============== WRAP ============== -->
+<div class="modulehead"><div class="num">★</div><div><small>Wrap</small><h2 id="habits">5 habits to take to Monday</h2></div></div>
+
+<section class="card">
+  <ol>
+    <li><b>Use G-C-S-E.</b> Goal · Context · Source · Expectations. Every prompt. Every time. No exceptions.</li>
+    <li><b>Anonymise before you paste.</b> Names, IC, salaries, ratings, medical, ER detail — out. Always. PDPA matters.</li>
+    <li><b>Tell it not to invent.</b> "Do not invent facts. Use [PLACEHOLDER] for missing information." Drill it.</li>
+    <li><b>Iterate, don't restart.</b> Refine in the same chat. The context is your friend.</li>
+    <li><b>Use it to prepare, not to decide.</b> Especially for ER, performance, and anything that touches a real person's livelihood. Copilot drafts. You decide.</li>
+  </ol>
+</section>
+
+<section id="reflect" class="card">
+  <h3>Personal reflection · 3 minutes</h3>
+  <ul>
+    <li>One task this week I will use Copilot Chat for…</li>
+    <li>One thing I will <i>never</i> use it for…</li>
+    <li>One prompt from today I will save to my personal library…</li>
+  </ul>
+</section>
+
+<section id="library" class="card">
+  <h3>Tear-out prompt library</h3>
+  <p class="lead">Save these. Adapt them. They are the ten most reusable prompts from today.</p>
+
+  <h4>1 · The G-C-S-E starter</h4>
+  <div class="prompt"><button class="copy">Copy</button>You are an experienced HR Business Partner.
+GOAL: [what I want]
+CONTEXT: [who, where, situation, tone, constraint]
+SOURCE: [paste material]
+EXPECTATIONS: format · length · what to include · what to avoid.
+Do not invent facts. Use [PLACEHOLDER] for missing information.
+End with: assumptions you made, and questions I should clarify.</div>
+
+  <h4>2 · Make it more inclusive</h4>
+  <div class="prompt"><button class="copy">Copy</button>Audit the text below for language that is potentially biased, exclusionary, or discriminatory in a Malaysian workplace context (age, gender, marital status, race, language requirements without justification, ableist phrasing, caregiver bias). Quote each issue, name it, and provide a corrected line.
+
+[paste text]</div>
+
+  <h4>3 · Translate policy to plain English</h4>
+  <div class="prompt"><button class="copy">Copy</button>Convert this policy section into an employee FAQ. 8-12 questions in the genuine voice of a [frontline / branch / HQ] employee. Plain Malaysian English. Where the policy is ambiguous, say so. List 3 questions employees will ask that the policy doesn't answer.
+
+[paste policy]</div>
+
+  <h4>4 · Sensitive reply</h4>
+  <div class="prompt"><button class="copy">Copy</button>Help me draft a reply to this email. The reply must: [acknowledge X, take responsibility for Y, confirm Z, avoid W]. Maximum [N] words. Then give me 3 talking points for the in-person follow-up.
+
+[paste email]</div>
+
+  <h4>5 · Structured interview kit</h4>
+  <div class="prompt"><button class="copy">Copy</button>Design a structured interview kit from this JD: 6 competencies, 2 STAR questions + 1 probe each, a behaviourally-anchored 4-point rubric, a 60-min agenda, and a list of questions we should NOT ask in Malaysia.
+
+[paste JD]</div>
+
+  <h4>6 · Candidate emails</h4>
+  <div class="prompt"><button class="copy">Copy</button>Draft 5 short candidate emails (under 120 words each, warm Malaysian English, [PLACEHOLDERS] for names/dates): invite to first interview, invite to final, positive update, kind first-round rejection, kind final-round rejection.</div>
+
+  <h4>7 · Onboarding plan</h4>
+  <div class="prompt"><button class="copy">Copy</button>Turn this messy joiner list into a 30/60/90 plan grouped by phase and owner (new hire · manager · HR · IT). Add "why this matters" per item. Flag compliance-critical items with [COMPLIANCE]. Suggest 3 missing items.
+
+[paste list]</div>
+
+  <h4>8 · Balanced performance review</h4>
+  <div class="prompt"><button class="copy">Copy</button>Turn these manager notes into a written review: opening summary · strengths with examples · development areas (behavioural, not personal) · SMART goals · final manager comment on promotion readiness. Do not invent facts. End with 3 questions for the manager to ask.
+
+[paste notes]</div>
+
+  <h4>9 · ER intervention plan</h4>
+  <div class="prompt"><button class="copy">Copy</button>Plan an HR intervention for this anonymised case. Include: meet separately or together first (with reasoning) · agenda for each 1:1 · 6 open questions · phrases to avoid · criteria for escalating to formal grievance · brief for the line manager · risks to monitor.
+
+[paste case, anonymised]</div>
+
+  <h4>10 · Survey theme analysis</h4>
+  <div class="prompt"><button class="copy">Copy</button>Analyse these free-text responses: 5-7 themes (with counts and verbatim quotes) · sentiment · cross-segment patterns · quick wins vs systemic · what's missing · 5 prioritised actions · explicit limitations of the analysis.
+
+[paste responses]</div>
+</section>
+
+<section class="card">
+  <h3 id="thanks">Terima kasih.</h3>
+  <p class="lead">Bring questions. Bring war stories. Bring what you'll try on Monday. Workshop site, participant workbook, sample files and the companion slide deck are all in this pack.</p>
+</section>
+
+</main>
+</div>
+
+<script>
+document.querySelectorAll('.prompt .copy').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    const text = btn.parentElement.innerText.replace(/^Copy\s*/,'').trim();
+    navigator.clipboard.writeText(text).then(()=>{
+      btn.classList.add('copied');
+      const orig = btn.textContent;
+      btn.textContent = '✓ Copied';
+      setTimeout(()=>{btn.classList.remove('copied');btn.textContent=orig;},1400);
+    });
+  });
+});
+</script>
+</body>
+</html>
